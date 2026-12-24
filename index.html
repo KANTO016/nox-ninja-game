@@ -1,0 +1,96 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NOX_KANTO Ninja</title>
+<style>
+body {
+  margin:0;
+  background:#080d1b;
+  color:white;
+  text-align:center;
+  font-family:Arial;
+}
+h2 {color:#00e5ff}
+canvas {
+  width:95%;
+  background:linear-gradient(#152d50,#315c50);
+  border:2px solid cyan;
+}
+button {
+  padding:16px;
+  margin:5px;
+  background:#142849;
+  color:white;
+  border:2px solid cyan;
+  border-radius:12px;
+  font-size:18px;
+}
+</style>
+</head>
+<body>
+<h2>⚔ NOX_KANTO</h2>
+<p>Score: <span id="score">0</span></p>
+<canvas id="game" width="700" height="400"></canvas>
+<br>
+<button ontouchstart="left=true" ontouchend="left=false" onmousedown="left=true" onmouseup="left=false">◀</button>
+<button onclick="jump()">JUMP</button>
+<button onclick="attack()">ATTACK ⚔</button>
+<button ontouchstart="right=true" ontouchend="right=false" onmousedown="right=true" onmouseup="right=false">▶</button>
+<script>
+const c=document.getElementById("game");
+const ctx=c.getContext("2d");
+let x=60,y=290,vy=0,score=0;
+let left=false,right=false,hit=false;
+let coinX=400,enemyX=550;
+function jump(){
+ if(y>=290) vy=-13;
+}
+function attack(){hit=true;setTimeout(()=>hit=false,300);}
+function draw(){
+ ctx.clearRect(0,0,700,400);
+ ctx.fillStyle="#203d35";
+ ctx.fillRect(0,340,700,60);
+ if(left)x-=4;
+ if(right)x+=4;
+ x=Math.max(0,Math.min(665,x));
+ y+=vy;vy+=0.6;
+ if(y>290){y=290;vy=0;}
+ // Ninja
+ ctx.fillStyle="#101827";
+ ctx.fillRect(x,y,35,50);
+ ctx.fillStyle="#00e5ff";
+ ctx.fillRect(x+5,y+10,25,6);
+ ctx.fillStyle="white";
+ ctx.fillRect(x+10,y+10,4,3);
+ ctx.fillRect(x+22,y+10,4,3);
+ // Sword
+ if(hit){
+  ctx.fillStyle="white";
+  ctx.fillRect(x+30,y+25,45,5);
+  if(Math.abs(x-enemyX)<90){
+   enemyX=650;
+   score+=100;
+  }
+ }
+ // Coin
+ ctx.fillStyle="#ffd700";
+ ctx.beginPath();
+ ctx.arc(coinX,310,12,0,7);
+ ctx.fill();
+ if(Math.abs(x-coinX)<25){
+  score+=10;coinX=100+Math.random()*500;
+ }
+ // Enemy
+ ctx.fillStyle="#e53950";
+ ctx.fillRect(enemyX,300,35,40);
+ enemyX-=0.5;
+ if(enemyX<0)enemyX=700;
+ document.getElementById("score").textContent=score;
+ requestAnimationFrame(draw);
+}
+draw();
+</script>
+</body>
+</html>
